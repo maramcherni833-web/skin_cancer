@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DermAI — Analyse</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+  <a href="/dashboard" class="brand"><span class="brand-icon">🔬</span> DermAI</a>
+  <div class="nav-links">
+    <a href="/predict">🩺 Analyse</a>
+    <a href="/patients">👥 Patients</a>
+    <a href="/logout" class="logout">🚪 Déconnexion</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <h1>🩺 Nouvelle analyse</h1>
+    <p>Renseignez les informations du patient et uploadez une image de la lésion cutanée</p>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="card">
+    <form method="POST" enctype="multipart/form-data" id="analyseForm">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="name">Nom du patient</label>
+          <input class="form-control" type="text" id="name" name="name" placeholder="Ex : Jean Dupont" required>
+        </div>
+        <div class="form-group">
+          <label for="age">Âge</label>
+          <input class="form-control" type="number" id="age" name="age" placeholder="Ex : 45" min="0" max="120" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Image de la lésion cutanée</label>
+        <div class="file-drop" onclick="document.getElementById('image').click()" id="dropZone">
+          <div class="fd-icon" id="dropIcon">🖼️</div>
+          <div class="fd-title">Cliquez pour choisir une image</div>
+          <div class="fd-label" id="fileLabel">JPG, PNG, JPEG — Max 10 Mo</div>
+          <input type="file" id="image" name="image" accept="image/*" required
+                 onchange="handleFile(this)">
+        </div>
+        <div id="imgPreview" style="display:none; margin-top:1rem; text-align:center;">
+          <img id="previewImg" style="max-width:200px; border-radius:var(--radius); box-shadow:var(--shadow-card);">
+        </div>
+      </div>
+
+      <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-top:1rem;">
+        <button type="submit" class="btn btn-primary" id="submitBtn">
+          🔍 Lancer l'analyse IA
+        </button>
+        <a href="/dashboard" class="btn btn-outline">← Retour</a>
+      </div>
+
+    </form>
+  </div>
+
+  <div id="loadingOverlay" style="display:none; text-align:center; margin-top:2rem;">
+    <div class="card" style="background: linear-gradient(135deg, var(--rose-pale), var(--violet-pale));">
+      <div style="font-size:3rem; animation:bounce 1s ease-in-out infinite;">🧬</div>
+      <div style="font-weight:800; color:var(--violet); font-size:1.1rem; margin-top:1rem;">Analyse en cours...</div>
+      <div style="color:var(--muted); font-size:0.88rem; margin-top:0.5rem; font-weight:600;">L'IA analyse votre image, veuillez patienter 💜</div>
+      <div style="display:flex; justify-content:center; gap:6px; margin-top:1.2rem;">
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--rose);animation:dotPulse 1.4s ease-in-out infinite;"></div>
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--violet);animation:dotPulse 1.4s ease-in-out 0.2s infinite;"></div>
+        <div style="width:10px;height:10px;border-radius:50%;background:var(--coral);animation:dotPulse 1.4s ease-in-out 0.4s infinite;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes dotPulse {
+  0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+  40% { transform: scale(1.2); opacity: 1; }
+}
+</style>
+
+<script>
+function handleFile(input) {
+  if (input.files && input.files[0]) {
+    const file = input.files[0];
+    document.getElementById('fileLabel').textContent = '✅ ' + file.name;
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('previewImg').src = e.target.result;
+      document.getElementById('imgPreview').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+document.getElementById('analyseForm').addEventListener('submit', function() {
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('submitBtn').innerHTML = '⏳ Analyse en cours...';
+  document.getElementById('loadingOverlay').style.display = 'block';
+});
+</script>
+
+</body>
+</html>
