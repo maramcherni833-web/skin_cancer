@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkinAI — Résultat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #060d1a; --surface: rgba(255,255,255,0.045); --border: rgba(255,255,255,0.08);
+      --accent: #00d4aa; --danger: #ff4d6d; --text: #e8edf5; --muted: #5a6a8a;
+    }
+    body {
+      min-height: 100vh; background: var(--bg);
+      font-family: 'DM Sans', sans-serif; color: var(--text);
+    }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background-image: linear-gradient(rgba(0,212,170,0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(0,212,170,0.03) 1px, transparent 1px);
+      background-size: 40px 40px; pointer-events: none;
+    }
+
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(6,13,26,0.85); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 64px;
+    }
+    .nav-brand { font-family:'Syne',sans-serif; font-size:1.15rem; font-weight:800; display:flex; align-items:center; gap:.6rem; text-decoration:none; color:var(--text); }
+    .nav-icon { width:32px; height:32px; background:linear-gradient(135deg,var(--accent),#7c6eff); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:.9rem; }
+    .dot { color: var(--accent); }
+    .nav-back { font-size:.82rem; color:var(--muted); text-decoration:none; transition:color .2s; }
+    .nav-back:hover { color: var(--accent); }
+
+    main { position:relative; z-index:1; max-width:640px; margin:0 auto; padding:3rem 1.5rem; }
+
+    .page-header { margin-bottom:2rem; animation:fadeUp .5s ease both; }
+    .page-header h1 { font-family:'Syne',sans-serif; font-size:1.7rem; font-weight:800; }
+    .page-header p { color:var(--muted); margin-top:.35rem; font-size:.88rem; }
+
+    .flash { padding:.75rem 1rem; border-radius:10px; font-size:.85rem; margin-bottom:1.2rem; }
+    .flash.success { background:rgba(0,212,170,.1); border:1px solid rgba(0,212,170,.25); color:var(--accent); }
+    .flash.danger  { background:rgba(255,77,109,.1); border:1px solid rgba(255,77,109,.25); color:var(--danger); }
+
+    /* result card */
+    .result-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.35);
+      animation: fadeUp .5s ease .1s both;
+    }
+
+    .result-banner {
+      padding: 2rem; display: flex; align-items: center; gap: 1.5rem;
+    }
+    .result-banner.malignant {
+      background: rgba(255,77,109,.08); border-bottom: 1px solid rgba(255,77,109,.2);
+    }
+    .result-banner.benign {
+      background: rgba(0,212,170,.08); border-bottom: 1px solid rgba(0,212,170,.2);
+    }
+
+    .result-emoji { font-size: 3rem; line-height: 1; }
+
+    .result-text h2 {
+      font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800;
+    }
+    .result-banner.malignant .result-text h2 { color: var(--danger); }
+    .result-banner.benign    .result-text h2 { color: var(--accent); }
+
+    .result-text p { color: var(--muted); font-size: .85rem; margin-top: .3rem; }
+
+    .badge {
+      margin-top: .6rem; display: inline-block;
+      padding: .25rem .75rem; border-radius: 20px;
+      font-size: .75rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+    }
+    .badge.malignant { background: rgba(255,77,109,.2); color: var(--danger); border: 1px solid rgba(255,77,109,.4); }
+    .badge.benign    { background: rgba(0,212,170,.2);  color: var(--accent); border: 1px solid rgba(0,212,170,.4); }
+
+    .result-body { padding: 1.8rem; }
+
+    /* confidence bar */
+    .conf-label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em;
+      margin-bottom: .6rem;
+    }
+    .conf-label strong { font-family:'Syne',sans-serif; font-size:1rem; color:var(--text); font-weight:700; }
+    .bar-track {
+      height: 8px; background: rgba(255,255,255,.07); border-radius: 99px; overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; border-radius: 99px;
+      animation: barGrow .8s ease .3s both;
+      transform-origin: left;
+    }
+    .bar-fill.malignant { background: linear-gradient(90deg, #ff4d6d, #ff8fa3); }
+    .bar-fill.benign    { background: linear-gradient(90deg, var(--accent), #7fffdf); }
+    @keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+    .divider { height:1px; background:var(--border); margin:1.5rem 0; }
+
+    /* image */
+    .img-section { display: flex; gap: 1.5rem; align-items: flex-start; }
+    .img-section img {
+      width: 160px; height: 160px; object-fit: cover;
+      border-radius: 14px; border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .img-meta { flex: 1; }
+    .img-meta h4 { font-family:'Syne',sans-serif; font-size:.9rem; font-weight:700; margin-bottom:.6rem; }
+    .meta-row { display:flex; gap:.5rem; align-items:center; font-size:.82rem; color:var(--muted); margin-bottom:.4rem; }
+    .meta-row span:first-child { color:var(--text); font-weight:500; min-width:90px; }
+
+    /* disclaimer */
+    .disclaimer {
+      background: rgba(255,179,71,.07); border: 1px solid rgba(255,179,71,.2);
+      border-radius: 12px; padding: 1rem 1.2rem; margin-top: 1.5rem;
+      font-size: .8rem; color: #c8953a; line-height: 1.5;
+      display: flex; gap: .7rem;
+    }
+
+    /* buttons */
+    .btn-row { display:flex; gap:.8rem; margin-top:1.5rem; }
+    .btn-primary {
+      flex:1; padding:.8rem; background:linear-gradient(135deg,var(--accent),#00a882);
+      color:#060d1a; border:none; border-radius:10px;
+      font-family:'Syne',sans-serif; font-size:.9rem; font-weight:700;
+      text-decoration:none; text-align:center; cursor:pointer;
+      transition:transform .15s, box-shadow .2s;
+      box-shadow:0 4px 16px rgba(0,212,170,.3);
+    }
+    .btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 22px rgba(0,212,170,.4); }
+    .btn-secondary {
+      flex:1; padding:.8rem; background:var(--surface); color:var(--text);
+      border:1px solid var(--border); border-radius:10px;
+      font-family:'Syne',sans-serif; font-size:.9rem; font-weight:600;
+      text-decoration:none; text-align:center; cursor:pointer;
+      transition:border-color .2s;
+    }
+    .btn-secondary:hover { border-color:var(--accent); }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(18px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+  </style>
+</head>
+<body>
+<nav>
+  <a class="nav-brand" href="/dashboard">
+    <div class="nav-icon">🔬</div>
+    Skin<span class="dot">AI</span>
+  </a>
+  <a class="nav-back" href="/dashboard">← Dashboard</a>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Résultat du diagnostic</h1>
+    <p>Analyse effectuée par le modèle VGG16 entraîné sur ImageNet.</p>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% for cat, msg in messages %}
+  <div class="flash {{ cat }}">{{ msg }}</div>
+  {% endfor %}
+  {% endwith %}
+
+  {% set cls = 'malignant' if result == 'Malignant' else 'benign' %}
+
+  <div class="result-card">
+    <div class="result-banner {{ cls }}">
+      <div class="result-emoji">
+        {% if result == 'Malignant' %}⚠️{% else %}✅{% endif %}
+      </div>
+      <div class="result-text">
+        <h2>{{ result }}</h2>
+        <p>Diagnostic IA — résultat à confirmer par un spécialiste</p>
+        <span class="badge {{ cls }}">{{ result }}</span>
+      </div>
+    </div>
+
+    <div class="result-body">
+      <div class="conf-label">
+        <span>Indice de confiance</span>
+        <strong>{{ prob }} %</strong>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill {{ cls }}" style="width: {{ prob }}%"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="img-section">
+        <img src="{{ img }}" alt="Lésion analysée">
+        <div class="img-meta">
+          <h4>Détails de l'analyse</h4>
+          <div class="meta-row"><span>Modèle</span><span>VGG16 (ImageNet)</span></div>
+          <div class="meta-row"><span>Diagnostic</span><span>{{ result }}</span></div>
+          <div class="meta-row"><span>Confiance</span><span>{{ prob }} %</span></div>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        <span>⚠️</span>
+        <span>Ce résultat est généré automatiquement par un modèle d'IA et ne remplace pas l'avis d'un dermatologue qualifié. Veuillez consulter un médecin pour tout diagnostic définitif.</span>
+      </div>
+
+      <div class="btn-row">
+        <a class="btn-primary" href="/predict">Nouvelle analyse</a>
+        <a class="btn-secondary" href="/patients">Voir patients</a>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>
