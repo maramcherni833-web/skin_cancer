@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DermAI — Patients</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+  <a href="/dashboard" class="brand"><span class="brand-icon">🔬</span> DermAI</a>
+  <div class="nav-links">
+    <a href="/predict">🩺 Analyse</a>
+    <a href="/patients">👥 Patients</a>
+    <a href="/logout" class="logout">🚪 Déconnexion</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-header" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <h1>👥 Historique patients</h1>
+      <p>Toutes les analyses enregistrées dans le système</p>
+    </div>
+    <a href="/predict" class="btn btn-primary">+ Nouvelle analyse</a>
+  </div>
+
+  <div class="card" style="padding:0; overflow:hidden;">
+    {% if patients %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Patient</th>
+              <th>Âge</th>
+              <th>Résultat</th>
+              <th>Confiance</th>
+              <th>Image</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in patients %}
+            <tr>
+              <td>
+                <div style="display:flex; align-items:center; gap:0.8rem;">
+                  <div style="width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg, var(--rose), var(--violet)); display:flex; align-items:center; justify-content:center; color:white; font-weight:800; font-size:0.85rem; flex-shrink:0;">
+                    {{ p.name[0] | upper }}
+                  </div>
+                  <strong>{{ p.name }}</strong>
+                </div>
+              </td>
+              <td><span style="font-weight:700; color:var(--muted);">{{ p.age }} ans</span></td>
+              <td>
+                <span class="badge badge-{{ p.result | lower }}">
+                  {% if p.result == "Malignant" %}⚠️ Malin{% else %}✅ Bénin{% endif %}
+                </span>
+              </td>
+              <td>
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <div style="width:60px; height:6px; background:rgba(139,92,246,0.1); border-radius:50px; overflow:hidden;">
+                    <div style="height:100%; width:{{ (p.probability * 100) | round(0) }}%; background:linear-gradient(90deg, var(--rose), var(--violet)); border-radius:50px;"></div>
+                  </div>
+                  <span style="font-size:0.82rem; font-weight:700; color:var(--violet);">{{ (p.probability * 100) | round(1) }}%</span>
+                </div>
+              </td>
+              <td>
+                <img src="{{ p.image_path }}" width="60" height="60"
+                     style="object-fit:cover; border-radius:10px; border:2px solid var(--border); box-shadow:var(--shadow-card);">
+              </td>
+              <td style="color:var(--muted); font-size:0.82rem; font-weight:600;">
+                {{ p.created_at.strftime('%d/%m/%Y') if p.created_at else '—' }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🩺</div>
+        <p>Aucun patient enregistré pour le moment.</p>
+        <a href="/predict" class="btn btn-primary" style="margin-top:1rem;">Faire une première analyse</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DermAI — Connexion</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="login-wrap">
+  <!-- Floating decorative elements -->
+  <span class="login-deco login-deco-1">🌸</span>
+  <span class="login-deco login-deco-2">✨</span>
+  <span class="login-deco login-deco-3">💜</span>
+  <span class="login-deco login-deco-4">🔬</span>
+
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="logo-circle">🔬</div>
+      <h1>DermAI</h1>
+      <p>Détection intelligente du cancer cutané</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+      <div class="form-group">
+        <label for="username">Nom d'utilisateur</label>
+        <input class="form-control" type="text" id="username" name="username" placeholder="Entrez votre identifiant" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+        <input class="form-control" type="password" id="password" name="password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:1.6rem;">
+        🚀 Se connecter
+      </button>
+    </form>
+
+    <p style="text-align:center; margin-top:1.8rem; font-size:0.78rem; color:var(--muted); font-weight:700; letter-spacing:0.5px;">
+      🌸 Plateforme médicale sécurisée
+    </p>
+  </div>
+</div>
+</body>
+</html>

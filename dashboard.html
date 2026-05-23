@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DermAI — Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+  <a href="/dashboard" class="brand"><span class="brand-icon">🔬</span> DermAI</a>
+  <div class="nav-links">
+    <a href="/predict">🩺 Analyse</a>
+    <a href="/patients">👥 Patients</a>
+    <a href="/logout" class="logout">🚪 Déconnexion</a>
+  </div>
+</nav>
+
+<div class="page">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="welcome-banner">
+    <h2>Bonjour, {{ session['user'] }} 👋</h2>
+    <p>Bienvenue sur votre tableau de bord DermAI — Ensemble, donnons de l'espoir.</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card rose">
+      <div class="stat-icon">🩺</div>
+      <div class="stat-value" id="stat-total">—</div>
+      <div class="stat-label">Analyses totales</div>
+    </div>
+    <div class="stat-card violet">
+      <div class="stat-icon">✅</div>
+      <div class="stat-value" id="stat-benign">—</div>
+      <div class="stat-label">Cas bénins</div>
+    </div>
+    <div class="stat-card coral">
+      <div class="stat-icon">⚠️</div>
+      <div class="stat-value" id="stat-malignant">—</div>
+      <div class="stat-label">Cas malins</div>
+    </div>
+    <div class="stat-card teal">
+      <div class="stat-icon">💜</div>
+      <div class="stat-value">IA</div>
+      <div class="stat-label">Modèle VGG16</div>
+    </div>
+  </div>
+
+  <div class="actions-grid">
+    <a href="/predict" class="action-card analyse">
+      <div class="action-icon">🩻</div>
+      <div>
+        <h3>Nouvelle analyse</h3>
+        <p>Uploadez une image de lésion cutanée et obtenez un diagnostic IA en quelques secondes.</p>
+      </div>
+      <div class="action-arrow">→</div>
+    </a>
+
+    <a href="/patients" class="action-card patients">
+      <div class="action-icon">👥</div>
+      <div>
+        <h3>Historique patients</h3>
+        <p>Consultez toutes les analyses précédentes avec résultats, images et probabilités.</p>
+      </div>
+      <div class="action-arrow">→</div>
+    </a>
+
+    <a href="/predict" class="action-card stats">
+      <div class="action-icon">📊</div>
+      <div>
+        <h3>Démarrer</h3>
+        <p>L'IA analyse les lésions cutanées avec une précision de détection avancée.</p>
+      </div>
+      <div class="action-arrow">→</div>
+    </a>
+  </div>
+
+  <div class="card" style="background: linear-gradient(135deg, var(--rose-pale), var(--violet-pale)); border: 1px solid var(--border);">
+    <div style="display:flex; align-items:center; gap:1rem;">
+      <div style="font-size:2.5rem;">💜</div>
+      <div>
+        <div style="font-weight:800; color:var(--violet); font-size:1rem; margin-bottom:0.2rem;">Message d'espoir</div>
+        <div style="color:var(--muted); font-size:0.88rem; font-weight:600; line-height:1.6;">
+          La détection précoce sauve des vies. Chaque analyse est un pas vers la guérison.
+          Ensemble, nous faisons la différence. 🌸
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+fetch('/api/stats').then(r => r.json()).then(d => {
+  document.getElementById('stat-total').textContent = d.total ?? '0';
+  document.getElementById('stat-benign').textContent = d.benign ?? '0';
+  document.getElementById('stat-malignant').textContent = d.malignant ?? '0';
+}).catch(() => {
+  document.getElementById('stat-total').textContent = '—';
+});
+</script>
+</body>
+</html>

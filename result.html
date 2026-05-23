@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DermAI — Résultat</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+  <a href="/dashboard" class="brand"><span class="brand-icon">🔬</span> DermAI</a>
+  <div class="nav-links">
+    <a href="/predict">🩺 Analyse</a>
+    <a href="/patients">👥 Patients</a>
+    <a href="/logout" class="logout">🚪 Déconnexion</a>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <h1>📋 Résultat du diagnostic</h1>
+    <p>Analyse complétée par le modèle VGG16</p>
+  </div>
+
+  <div class="result-hero">
+    <div style="font-size:0.85rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.8px;">Diagnostic IA</div>
+
+    <span class="result-badge {{ result | lower }}">
+      {% if result == "Malignant" %}
+        ⚠️ Malin — Malignant
+      {% else %}
+        ✅ Bénin — Benign
+      {% endif %}
+    </span>
+
+    <div class="confidence-wrap">
+      <label>Confiance du modèle : <strong style="color:var(--violet);">{{ probability }}%</strong></label>
+      <div class="confidence-bar">
+        <div class="confidence-fill" style="width: {{ probability }}%;"></div>
+      </div>
+    </div>
+
+    <img src="{{ image_path }}" alt="Image analysée" class="result-img">
+
+    {% if result == "Malignant" %}
+    <div style="margin-top:1rem; background:rgba(255,107,157,0.1); border-radius:12px; padding:1rem; font-size:0.88rem; color:#be185d; font-weight:700; border:1px solid var(--rose-light);">
+      ⚠️ Résultat préoccupant — Consultez immédiatement un dermatologue pour confirmation.
+    </div>
+    {% else %}
+    <div style="margin-top:1rem; background:rgba(34,197,94,0.1); border-radius:12px; padding:1rem; font-size:0.88rem; color:#15803d; font-weight:700; border:1px solid #86efac;">
+      💚 Résultat rassurant — Continuez vos contrôles réguliers. La prévention est la clé !
+    </div>
+    {% endif %}
+  </div>
+
+  <div style="display:flex; gap:1rem; flex-wrap:wrap; justify-content:center; margin-top:1.5rem;">
+    <a href="/predict" class="btn btn-primary">🔍 Nouvelle analyse</a>
+    <a href="/patients" class="btn btn-outline">👥 Voir les patients</a>
+    <a href="/dashboard" class="btn btn-outline">🏠 Dashboard</a>
+  </div>
+</div>
+
+</body>
+</html>
